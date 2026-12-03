@@ -9,6 +9,22 @@ const mb=$(".menu-btn"), nav=$("#menu");
 mb.addEventListener("click",()=>{const o=nav.classList.toggle("open");mb.setAttribute("aria-expanded",o)});
 nav.addEventListener("click",e=>{if(e.target.tagName==="A"){nav.classList.remove("open");mb.setAttribute("aria-expanded","false")}});
 
+/* Light / dark switch (choice is remembered on this device) */
+const root=document.documentElement, tb=$("#theme-btn");
+function setTheme(t,save){
+  root.dataset.theme=t;
+  tb.setAttribute("aria-pressed",t==="dark");
+  tb.setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode");
+  if(save){try{localStorage.setItem("theme",t)}catch(e){}}
+}
+setTheme(root.dataset.theme==="dark"?"dark":"light",false);
+tb.addEventListener("click",()=>{
+  root.classList.add("theme-anim");
+  tb.classList.remove("spin");void tb.offsetWidth;tb.classList.add("spin");
+  setTheme(root.dataset.theme==="dark"?"light":"dark",true);
+  setTimeout(()=>root.classList.remove("theme-anim"),450);
+});
+
 /* Professional links */
 const names={linkedin:"LinkedIn",googleScholar:"Google Scholar",orcid:"ORCID",researchGate:"ResearchGate"};
 Object.keys(names).forEach(k=>{const u=CONFIG[k];if(u&&u.startsWith("https://")){const a=document.createElement("a");a.className="pill alt";a.target="_blank";a.rel="noopener";a.href=u;a.innerHTML="<span></span>";a.firstChild.textContent=names[k];$("#links").appendChild(a)}});
